@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  padding: 1rem;
+  font-family: Inter, Roboto, Arial;
+}
+
+fieldset { margin: 1rem 0; padding: 1rem; border-radius: 6px; border: 1px solid #ddd; }
+legend { font-weight: 600; }
+
+.items-table { width: 100%; border-collapse: collapse; margin-bottom: .5rem;
+  th, td { padding: .4rem; text-align: left; border-bottom: 1px solid #eee; }
+  input { width: 100%; box-sizing: border-box; }
+}
+
+.actions { margin-top: 1rem; display:flex; gap:.5rem; }
+button[disabled] { opacity: .6; pointer-events: none; }

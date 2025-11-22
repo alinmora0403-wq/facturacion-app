@@ -1,0 +1,30 @@
+<h2>Sistema de Facturación</h2>
+
+<h3>Consulta de DNI (RENIEC)</h3>
+<input type="text" placeholder="DNI" [(ngModel)]="dni()">
+<button (click)="buscarDni()">Buscar DNI</button>
+
+<div *ngIf="reniec.persona()">
+  <p><b>Nombre:</b> {{ reniec.persona().nombres }}</p>
+</div>
+
+<hr>
+
+<h3>Consulta RUC (SUNAT)</h3>
+<input type="text" placeholder="RUC" [(ngModel)]="ruc()">
+<button (click)="buscarRuc()">Buscar RUC</button>
+
+<div *ngIf="sunat.empresa()">
+  <p><b>Razón Social:</b> {{ sunat.empresa().razonSocial }}</p>
+</div>
+
+<hr>
+
+<h3>Pago en Dólares → Cambio a Soles</h3>
+
+<button (click)="cargarTipoCambio()">Obtener Tipo de Cambio</button>
+<p *ngIf="cambio.tipoCambio()">Tipo cambio: {{ cambio.tipoCambio() }}</p>
+
+<input type="number" placeholder="Monto USD" [(ngModel)]="montoDolares()">
+
+<p><b>Total en soles:</b> S/ {{ montoSoles() }}</p>

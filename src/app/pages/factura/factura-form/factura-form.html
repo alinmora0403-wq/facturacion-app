@@ -1,0 +1,104 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <fieldset>
+    <legend>Datos de la factura</legend>
+
+    <label for="fecha">Fecha</label>
+    <input id="fecha" type="date" formControlName="fecha" />
+
+    <div formGroupName="cliente" class="cliente-grid">
+      <label>Tipo</label>
+      <select formControlName="tipo">
+        <option value="DNI">DNI</option>
+        <option value="RUC">RUC</option>
+      </select>
+
+      <label>Número</label>
+      <input formControlName="numero" placeholder="DNI o RUC" />
+
+      <button type="button" (click)="form.get('cliente.tipo')!.value==='DNI' ? buscarDni() : buscarRuc()">
+        Buscar
+      </button>
+
+      <label>Nombre / Razón social</label>
+      <input formControlName="nombre" />
+
+      <label>Dirección</label>
+      <input formControlName="direccion" />
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Items</legend>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th>Cant.</th>
+          <th>Precio unit.</th>
+          <th>% Imp.</th>
+          <th>Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody formArrayName="items">
+        <tr *ngFor="let itCtrl of items.controls; let i = index" [formGroupName]="i">
+          <td><input formControlName="descripcion" /></td>
+          <td><input type="number" formControlName="cantidad" min="1" /></td>
+          <td><input type="number" formControlName="precioUnitario" step="0.01" /></td>
+          <td><input type="number" formControlName="impuestoPct" min="0" /></td>
+          <td>
+            {{ (itCtrl.value.cantidad * itCtrl.value.precioUnitario) | number:'1.2-2' }}
+          </td>
+          <td>
+            <button type="button" (click)="removeItem(i)" aria-label="Eliminar item">−</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button type="button" (click)="addItem()">Agregar item +</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Moneda y pago</legend>
+
+    <label>Moneda</label>
+    <select formControlName="moneda" (change)="recalcularTotales()">
+      <option value="PEN">Soles (PEN)</option>
+      <option value="USD">Dólares (USD)</option>
+    </select>
+
+    <div class="tipo-cambio" *ngIf="form.get('moneda')!.value === 'USD'">
+      <button type="button" (click)="cambio.obtenerTipoCambio(); tipoCambio.set(cambio.tipoCambio())">
+        Obtener tipo de cambio
+      </button>
+      <span *ngIf="tipoCambio()">Tipo: {{ tipoCambio() }}</span>
+    </div>
+
+    <div formGroupName="pago">
+      <label>Método</label>
+      <select formControlName="metodo">
+        <option>Efectivo</option>
+        <option>Tarjeta</option>
+        <option>Transferencia</option>
+      </select>
+
+      <label>Monto</label>
+      <input type="number" formControlName="monto" step="0.01" />
+    </div>
+  </fieldset>
+
+  <fieldset class="resumen">
+    <div>Subtotal: S/ {{ subtotal() | number:'1.2-2' }}</div>
+    <div>Impuesto: S/ {{ impuesto() | number:'1.2-2' }}</div>
+    <div>Total: {{ form.get('moneda')!.value === 'USD' ? 'USD' : 'S/ ' }} {{ total() | number:'1.2-2' }}</div>
+
+    <div *ngIf="form.get('moneda')!.value === 'USD'">
+      Total en soles: S/ {{ totalEnSoles() !== null ? (totalEnSoles() | number:'1.2-2') : '—' }}
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit" [disabled]="form.invalid">Generar factura</button>
+  </div>
+</form>
